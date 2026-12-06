@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+dist/
+.pytest_cache/
+.obdex-cache/
+dashlight/web/static/
+web/node_modules/
+web/.next/
+web/out/
+.superpowers/
+.env
+*.local.json

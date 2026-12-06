@@ -1,0 +1,38 @@
+[project]
+name = "dashlight"
+version = "0.2.0"
+description = "Dashlight: understand your car's warning lights. OBD-II diagnostics for ELM327 adapters (web app, CLI, MCP server)"
+readme = "README.md"
+requires-python = ">=3.10"
+# python-OBD is GPL-2.0, so this project is GPL-2.0-or-later as a whole.
+license = "GPL-2.0-or-later"
+dependencies = [
+    "obd>=0.7.3,<0.8",
+    "rich>=13",
+    "mcp>=2.3,<3",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "reportlab>=4.0",
+]
+
+[project.scripts]
+dashlight = "dashlight.cli:main"
+dashlight-mcp = "dashlight.mcp_server:main"
+# old names, kept so existing setups keep working
+obd-diag = "dashlight.cli:main"
+obd-diag-mcp = "dashlight.mcp_server:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["dashlight"]
+# The built UI (web/ -> npm run export) is generated, not in git; include it in wheels.
+artifacts = ["dashlight/web/static/**", "dashlight/web/assets/**"]
+
+[tool.hatch.build.targets.sdist]
+exclude = [".obdex-cache"]
