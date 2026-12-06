@@ -81,6 +81,26 @@ Then open **Settings** and choose how your adapter is connected:
 | USB | `/dev/ttyUSB0` (Linux), `/dev/cu.usbserial-…` (macOS), `COM3` (Windows) |
 | Bluetooth | the serial port the OS creates after pairing, e.g. `/dev/rfcomm0` or `COM5` |
 
+### Choosing an adapter
+
+Most connection problems come from the adapter, not from the car. Any ELM327-compatible adapter
+that shows up as a serial port (USB, classic Bluetooth) or a network address (Wi-Fi) works.
+
+| Adapter | Connection | Notes |
+|---|---|---|
+| [OBDLink EX](https://www.obdlink.com/products/obdlink-ex/) | USB | Reliable and fast. The best choice for a laptop. |
+| [OBDLink SX](https://www.obdlink.com/products/obdlink-sx/) | USB | Like the EX, older model. |
+| [OBDLink LX](https://www.obdlink.com/products/obdlink-lx/) | Bluetooth | Reliable wireless choice for Windows, Linux and Android. |
+| [OBDLink MX+](https://www.obdlink.com/products/obdlink-mxp/) | Bluetooth | Like the LX, plus more vehicle networks. |
+| [Vgate vLinker FS](https://www.vgatemall.com/) | USB | Good value wired adapter. |
+| Cheap "ELM327 v1.5 / v2.1" clones | USB, Bluetooth, Wi-Fi | Often work for reading codes, but quality varies a lot. Some drop the connection or report unsupported commands. |
+
+**Avoid Bluetooth LE-only adapters**, often sold as "for iPhone" (for example the OBDLink CX).
+They don't create a serial port, so Dashlight can't use them.
+
+<sub>Dashlight isn't affiliated with these manufacturers. If an adapter works well (or badly) for
+you, please [open an issue](https://github.com/granitr/dashlight/issues) so this list stays useful.</sub>
+
 Turn the ignition on and click **Connect**. If the connection drops while the engine
 cranks, Dashlight reconnects by itself.
 
