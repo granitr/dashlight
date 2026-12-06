@@ -1,0 +1,40 @@
+name: Bug report
+description: Something doesn't work with your car or adapter
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! Please don't post your full VIN; the first 11 characters are enough.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: car
+    attributes:
+      label: Car
+      placeholder: e.g. 2012 Mercedes E-Class diesel, 2008 Toyota Corolla petrol
+    validations:
+      required: true
+  - type: input
+    id: adapter
+    attributes:
+      label: Adapter and connection
+      placeholder: e.g. ELM327 v2.1 clone over Bluetooth, OBDLink SX over USB
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Dashlight version and OS
+      placeholder: output of `dashlight --version`, e.g. Ubuntu 24.04
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or JSON output
+      description: For example `dashlight scan --json`, or the terminal output of `dashlight web`.
+      render: text

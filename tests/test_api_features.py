@@ -66,3 +66,9 @@ def test_report_for_car_without_vin_lists_no_other_cars_clears(tmp_path):
     finally:
         rep.build_report = real
     assert seen["events"] == []
+
+
+def test_missing_ui_build_explains_how_to_build_it(tmp_path):
+    app = create_app(Store(tmp_path), static_dir=tmp_path / "no-ui")
+    r = TestClient(app).get("/")
+    assert r.status_code == 200 and "npm run export" in r.text

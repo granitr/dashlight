@@ -264,7 +264,12 @@ def create_app(store: Optional[Store] = None, static_dir: pathlib.Path = STATIC_
     else:
         @app.get("/")
         def no_ui() -> PlainTextResponse:
-            return PlainTextResponse("UI not built. Run: cd web && npm run build (then restart), "
-                                     "or use the dev server: npm run dev")
+            return PlainTextResponse(
+                "Dashlight's web UI is not built (you are running from a source checkout).\n\n"
+                "Either install a release, which includes the UI:\n"
+                "  https://github.com/granitr/dashlight/releases\n\n"
+                "or build it once (needs Node.js 20.9+), then restart `dashlight web`:\n"
+                "  cd web && npm ci && npm run export\n\n"
+                "The API is running: try /api/state\n")
 
     return app

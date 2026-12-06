@@ -1,119 +1,176 @@
-<p align="center"><img src="docs/dashlight-icon.svg" width="96" alt="Dashlight logo"></p>
+<p align="center">
+  <img src="docs/dashlight-icon.svg" width="88" alt="Dashlight logo">
+</p>
 
-# Dashlight
+<h1 align="center">Dashlight</h1>
 
-Understand your car's warning lights. Read and explain a car's OBD-II diagnostics from an ELM327 adapter: a local web
-app, a CLI, and an MCP server (so an assistant such as Claude Code can run diagnostics).
-Works with any OBD-II car (petrol or diesel, 2001+ in the EU, 1996+ in the US) and
-any ELM327 adapter: USB, Bluetooth or Wi-Fi.
+<p align="center">
+  <b>Understand your car's warning lights.</b><br>
+  Open-source OBD-II diagnostics for any car and any ELM327 adapter.<br>
+  It runs on your own computer, with no account and no cloud.
+</p>
 
-- **Codes**: stored, pending and permanent, per ECU, plus the check-engine light.
-- **Explanations** for 9,533 generic codes, with likely causes, symptoms and repair
-  difficulty/cost, in English and German (works offline).
-- **Live data**, **freeze frame**, **readiness monitors**, **VIN**.
-- **Clearing codes** is guarded: it asks for confirmation, and is off by default in the MCP server.
-- **Repair check**: every clear is logged, and Dashlight then watches whether the codes come back
-  ("P010C came back after 1.2 km") or the repair holds (2 drives / 10 min engine time, or 50 km).
-  Clears done with other tools are detected from the scan history.
-- **Auto-record**: while `dashlight web` runs, each drive is recorded and scanned automatically when the
-  engine starts and stops. Short idle runs are discarded. Can be turned off in Settings.
-- **Used-car check**: one guided check for buyers: recently cleared codes, permanent codes, incomplete
-  readiness monitors, VIN versus the papers. Gives a plain verdict, questions for the seller, and a PDF.
+<p align="center">
+  <a href="https://github.com/granitr/dashlight/actions/workflows/ci.yml"><img src="https://github.com/granitr/dashlight/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/granitr/dashlight/releases"><img src="https://img.shields.io/github/v/release/granitr/dashlight?color=06b6d4" alt="Release"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-3776ab" alt="Python 3.10+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-blue" alt="License: GPL-2.0-or-later"></a>
+</p>
 
-> Dashlight was called `obd-diag` before. The old commands `obd-diag` and
-> `obd-diag-mcp` still work.
+<p align="center">
+  <img src="docs/screenshots/hero.png" alt="Dashlight dashboard and trouble codes on desktop and phone" width="900">
+</p>
 
-## Web app
+Plug a cheap ELM327 adapter into your car. Dashlight reads the trouble codes from every
+control unit and explains each one: what it means, the likely causes ranked by likelihood,
+and roughly how hard and how expensive the repair is. After a repair, it tells you whether
+the fault came back. It works with any OBD-II car: petrol or diesel, from 2001 in the EU
+and 1996 in the US.
+
+## Features
+
+- **Trouble codes, explained.** Stored, pending and permanent codes, read from every control
+  unit, plus the check-engine light. 9,533 generic codes, each with causes, symptoms, repair
+  difficulty and typical cost, in English and German. Works offline.
+- **Repair check.** Every clear is logged. Dashlight then watches your next drives and reports
+  either *"P0171 came back after 14.3 km"* or *"Repair looks good"*. It also notices clears
+  done with another tool.
+- **Automatic drive recording.** When the engine starts, a recording and a scan start; when it
+  stops, a final scan runs. Short idle runs are discarded.
+- **Used-car check.** One guided check for buyers. It flags recently cleared codes, permanent
+  codes, incomplete readiness monitors and a VIN that doesn't match the papers, and gives a
+  plain verdict and questions for the seller.
+- **Live data.** Every sensor the car supports, as gauges, charts or a table. Record a drive
+  and export it as CSV.
+- **PDF reports** for a workshop or a buyer: codes explained, next steps, scan history,
+  readiness before and after, freeze frame and charts of a recorded drive.
+- **Readiness monitors, freeze frame, VIN decoding,** and a searchable code library.
+- **Private by default.** All data stays on your computer, and the VIN is masked on screen
+  and in reports unless you choose otherwise.
+- **CLI and MCP server.** Script it from the terminal, or let an assistant such as
+  Claude Code run diagnostics for you.
+
+## Screenshots
+
+| Trouble codes, explained | Used-car check |
+|---|---|
+| <img src="docs/screenshots/codes.png" alt="Trouble codes with explanations"> | <img src="docs/screenshots/used-car.png" alt="Used-car check verdict"> |
+| **Live data** | **Recorded drive** |
+| <img src="docs/screenshots/live.png" alt="Live gauges"> | <img src="docs/screenshots/drive.png" alt="Recorded drive charts"> |
+| **Code library** | **Light theme** |
+| <img src="docs/screenshots/library.png" alt="Offline code library"> | <img src="docs/screenshots/dashboard-light.png" alt="Dashboard in light theme"> |
+
+<sub>Screenshots use made-up demo data.</sub>
+
+## Quick start
+
+You need Python 3.10 or newer and [uv](https://docs.astral.sh/uv/) (or pipx).
 
 ```bash
-uv sync
-uv run dashlight web            # opens http://127.0.0.1:8765
+# install the latest release (includes the web UI)
+uv tool install "dashlight @ https://github.com/granitr/dashlight/releases/download/v0.2.0/dashlight-0.2.0-py3-none-any.whl"
+
+dashlight web          # opens http://127.0.0.1:8765
 ```
 
-Everything runs on your computer; no account, no cloud. Pages:
+Then open **Settings** and choose how your adapter is connected:
 
-- **Dashboard**: check-engine light, code counts, readiness, battery voltage, live gauges.
-- **Live data**: pick any sensor the car supports; gauges, rolling charts or a table;
-  record a drive and export it as CSV.
-- **Trouble codes**: every control unit's stored, pending and permanent codes, each
-  explained (causes ranked by likelihood, symptoms, repair difficulty/cost); freeze
-  frame; clear codes (type `CLEAR` to confirm).
-- **Readiness**: emission self-tests, in plain language.
-- **Code library**: search all 9,533 codes offline.
-- **History**: past scans (with a code timeline) and recorded drives.
-- **PDF report** (button on Trouble codes and on each past scan): codes explained, next steps,
-  the vehicle's scan history (spots cleared codes), readiness before/after, freeze frame and an
-  optional recorded drive with charts. English or German; VIN masked unless you choose otherwise.
-- **Settings**: adapter port with presets, language (en/de), metric/imperial units,
-  theme, VIN masking (on by default, for screenshots).
+| Adapter | Port |
+|---|---|
+| Wi-Fi | `socket://192.168.0.10:35000` (the address in the adapter's manual) |
+| USB | `/dev/ttyUSB0` (Linux), `/dev/cu.usbserial-…` (macOS), `COM3` (Windows) |
+| Bluetooth | the serial port the OS creates after pairing, e.g. `/dev/rfcomm0` or `COM5` |
 
-Options: `--host`, `--web-port`, `--no-browser`. History and settings are kept in
-`$XDG_DATA_HOME/dashlight` (usually `~/.local/share/dashlight`). Data from the old
-name (`~/.local/share/obd-diag`) is moved there automatically on first start.
+Turn the ignition on and click **Connect**. If the connection drops while the engine
+cranks, Dashlight reconnects by itself.
 
-### Developing the UI
+<details>
+<summary>Bluetooth on Linux</summary>
 
-The UI (`web/`) is Next.js, exported as static files that the Python server serves.
+Pair the adapter (PIN is usually `1234` or `0000`), then bind it to a serial port:
 
 ```bash
-uv run dashlight web --no-browser   # API on :8765
-cd web && npm install && npm run dev   # UI with hot reload on :3000 (talks to :8765)
-npm run export   # build and copy into dashlight/web/static (needed before packaging)
+sudo rfcomm bind 0 AA:BB:CC:DD:EE:FF   # the adapter's address from `bluetoothctl devices`
 ```
 
-The built UI (`dashlight/web/static`) is not committed; run `npm run export` before
-`uv build` so the wheel includes it.
+and use `/dev/rfcomm0` as the port. Some cheap clones drop the link after a few seconds of
+silence. Dashlight keeps polling while a page is open and reconnects if the link drops.
+</details>
 
-## CLI quick start
+## Command line
 
 ```bash
-uv sync
-uv run dashlight scan              # full report
-uv run dashlight codes --all       # trouble codes
-uv run dashlight explain P2463     # offline lookup (add --lang de for German)
-uv run dashlight live RPM COOLANT_TEMP MAF --watch 1
-uv run dashlight --help
+dashlight scan                      # full report: vehicle, check-engine light, codes explained, readiness
+dashlight codes --all               # stored, pending and permanent codes
+dashlight explain P0171 --lang de   # offline lookup, no car needed
+dashlight live RPM COOLANT_TEMP --watch 1
+dashlight clear                     # clears codes after asking for confirmation
+dashlight --help
 ```
 
-Global options: `--port` (default `$OBD_PORT` or `socket://127.0.0.1:35000`),
-`--lang en|de` (`$OBD_LANG`), `--json`.
+Global options: `--port` (default `$OBD_PORT` or `socket://127.0.0.1:35000`), `--lang en|de`
+(`$OBD_LANG`) and `--json`. `dashlight web` also takes `--host`, `--web-port` and `--no-browser`.
 
-`--port` takes anything pyserial understands: `socket://192.168.0.10:35000` for a
-Wi-Fi adapter, `/dev/rfcomm0` or `/dev/ttyUSB0` for serial/Bluetooth.
-
-## Bluetooth adapter on Linux without sudo
-
-A small bridge script (run as a systemd user service) can bridge `127.0.0.1:35000` to a Bluetooth ELM327 over RFCOMM and works
-around clone quirks: a slow start after connecting, dropping the link after ~10 s
-of silence (it sends keep-alives), and a bare CR repeating the last command.
-
-## MCP server
+## Use with Claude Code (MCP)
 
 ```bash
-claude mcp add dashlight -e OBD_LANG=en -- uv run --project /path/to/dashlight dashlight-mcp
+claude mcp add dashlight -e OBD_PORT=socket://192.168.0.10:35000 -- dashlight-mcp
 ```
 
 Tools: `scan_vehicle`, `read_codes`, `explain_code`, `live_data`, `list_sensors`,
-`freeze_frame`, `readiness`, `read_vin`, `clear_codes`. The server connects when a
-tool is called and releases the adapter after 60 s idle (`OBD_IDLE_RELEASE_S`).
-`clear_codes` needs `OBD_ALLOW_CLEAR=1` and `confirm=true`.
+`freeze_frame`, `readiness`, `read_vin` and `clear_codes`. The server connects when a tool is
+called and releases the adapter after 60 s idle (`OBD_IDLE_RELEASE_S`). Clearing codes is off
+unless you set `OBD_ALLOW_CLEAR=1`, and even then it needs explicit confirmation.
 
-## How it's built (and what it borrows)
+## How it works
+
+```
+ car ── OBD-II port ── ELM327 adapter ── USB / Bluetooth / Wi-Fi ── dashlight (Python)
+                                                                    ├─ web app  (FastAPI + Next.js, 127.0.0.1)
+                                                                    ├─ CLI
+                                                                    └─ MCP server
+```
+
+- **Adapter layer:** [python-OBD](https://github.com/brendan-w/python-OBD) handles ELM327 setup,
+  protocol detection and sensor decoding. It uses the adapter's normal mode, which cheap "v2.1"
+  clones support. Codes are decoded per control unit and VINs are decoded here, because
+  python-OBD merges ECUs and truncates some VINs.
+- **Code knowledge:** the [OBDex](https://github.com/foerbsnavi/obdex) database (CC0), bundled
+  at a pinned commit.
+- **Storage:** settings and history (scans, recordings, clear events) stay in
+  `~/.local/share/dashlight` (`$XDG_DATA_HOME`).
+- **Web UI:** Next.js, Tailwind CSS, shadcn/ui and Recharts, exported as static files and served
+  by the Python server. The server binds to `127.0.0.1` by default.
+
+Dashlight reads only the standard OBD-II data that every car since 2001/1996 must provide. It
+does not cover manufacturer-specific systems (ABS, airbags, comfort electronics) or coding,
+and it doesn't replace a workshop diagnosis.
+
+## Development
+
+```bash
+git clone https://github.com/granitr/dashlight && cd dashlight
+uv sync
+cd web && npm ci && npm run export && cd ..   # build the UI once (Node.js 20.9+)
+uv run dashlight web
+```
+
+Run the tests with `uv run pytest` (Python) and `cd web && npm run typecheck && npm run lint` (UI).
+No car at hand? `uvx peykan elm327 emulate --port 35100` emulates an adapter.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the dev server, conventions and releases.
+
+Dashlight was called `obd-diag` before. The old commands still work, and data in
+`~/.local/share/obd-diag` moves over automatically on first start.
+
+## Credits and license
 
 | Part | Source | License |
 |---|---|---|
-| ELM327 init, protocol detection, ISO-TP reassembly, sensor decoders | [python-OBD](https://github.com/brendan-w/python-OBD) (dependency) | GPL-2.0 |
-| Code descriptions, causes, symptoms, repair data | [OBDex](https://github.com/foerbsnavi/obdex) (bundled, pinned commit) | CC0 1.0 |
-| Per-ECU code parsing, mode 0A, VIN decode, readiness/freeze summaries, CLI, MCP, web app | this project | GPL-2.0-or-later |
-| Web UI | Next.js, Tailwind, shadcn/ui, Recharts, lucide | MIT / ISC |
+| ELM327 communication, sensor decoders | [python-OBD](https://github.com/brendan-w/python-OBD) | GPL-2.0 |
+| Code descriptions, causes, symptoms, repair data | [OBDex](https://github.com/foerbsnavi/obdex) | CC0 1.0 |
+| Web UI libraries | Next.js, Tailwind CSS, shadcn/ui, Recharts, lucide | MIT / ISC |
 
-Why python-OBD: it uses the ELM327's normal (auto-formatting) mode, which cheap
-"v2.1" clones support, unlike raw-frame (`ATCAF0`) approaches. Its VIN decoder truncates
-on some cars and its code decoder merges ECUs, so those are decoded here.
+Dashlight is licensed under the [GNU GPL v2.0 or later](LICENSE), as required by python-OBD.
 
-Rebuild the code database: `uv run --with pyyaml python tools/build_dtcdb.py`.
-
-## Tests
-
-`uv run pytest`. The decoding tests use real frames captured from a car.
-Frontend: `cd web && npm run typecheck && npm run lint`.
+> **Disclaimer:** code explanations are generic. Manufacturer-specific meanings can differ,
+> and repair costs are rough guides. Clear codes only after the cause is fixed.
