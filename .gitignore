@@ -11,3 +11,7 @@ web/out/
 .superpowers/
 .env
 *.local.json
+
+# local working notes, not part of the program
+docs/superpowers/
+web/AGENTS.md
